@@ -2,7 +2,7 @@ import * as meeting from '../controllers/meeting.js';
 import { HttpError } from '../utils/http.js';
 
 const routes = [
-  [/^\/meetings$/, { GET: meeting.list }],
+  [/^\/meetings$/, { GET: meeting.list, POST: meeting.create }],
   [/^\/meetings\/([^/]+)$/, { GET: meeting.get }]
 ];
 

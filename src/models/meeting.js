@@ -24,3 +24,11 @@ export async function findById(id) {
   const [rows] = await pool.execute(summary + ' WHERE m.id = ?' + grouping, [id]);
   return rows[0];
 }
+
+export async function create(ownerId, data) {
+  const [result] = await pool.execute(
+    'INSERT INTO meetings (owner_id, title, description, meeting_date) VALUES (?, ?, ?, ?)',
+    [ownerId, data.title, data.description, data.meetingDate]
+  );
+  return result.insertId;
+}

@@ -1,6 +1,6 @@
 import * as meeting from '../models/meeting.js';
-import { HttpError, sendJson } from '../utils/http.js';
-import { readId } from '../utils/validation.js';
+import { HttpError, readJson, sendJson } from '../utils/http.js';
+import { readId, readText } from '../utils/validation.js';
 
 export async function list({ response, query }) {
   const ownerId = query.has('ownerId') ? readId(query.get('ownerId')) : null;
@@ -15,4 +15,28 @@ async function getMeeting(id) {
 
 export async function get({ response, id }) {
   sendJson(response, 200, await getMeeting(readId(id)));
+}
+
+function readMeeting(body) {
+  const title = readText(body.title, 'title', 120);
+  const description = readText(body.description ?? '', 'description', 500, 0);
+  const meetingDate = body.meetingDate;
+  if (typeof meetingDate !== 'string' || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(meetingDate)) {
+    throw new HttpError(400, 'meetingDate deve usar o formato YYYY-MM-DD');
+  }
+
+  // ESSA CONFERENCIA PEGA DIA QUE NAO EXISTE
+  const date = new Date(meetingDate + 'T00:00:00Z');
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== meetingDate) {
+    throw new HttpError(400, 'meetingDate inválida');
+  }
+  return { title, description, meetingDate };
+}
+
+export async function create({ request, response }) {
+  const data = readMeeting(await readJson(request));
+  // NESSA ETAPA A REUNIAO FICA COM O USUARIO DO SEED
+  const id = await meeting.create(1, data);
+  response.setHeader('Location', '/meetings/' + id);
+  sendJson(response, 201, await getMeeting(id));
 }
