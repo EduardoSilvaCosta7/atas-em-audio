@@ -47,3 +47,8 @@ export async function update({ request, response, id }) {
   await meeting.update(meetingId, data);
   sendJson(response, 200, await getMeeting(meetingId));
 }
+
+export async function remove({ response, id }) {
+  if (!await meeting.remove(readId(id))) throw new HttpError(404, 'Reunião não encontrada');
+  sendJson(response, 200, { message: 'Reunião excluída' });
+}

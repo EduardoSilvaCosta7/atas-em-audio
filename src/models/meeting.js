@@ -40,3 +40,8 @@ export async function update(id, data) {
   );
   return result.affectedRows;
 }
+
+export async function remove(id) {
+  const [result] = await pool.execute('DELETE FROM meetings WHERE id = ?', [id]);
+  return result.affectedRows;
+}

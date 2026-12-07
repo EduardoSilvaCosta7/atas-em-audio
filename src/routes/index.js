@@ -3,7 +3,7 @@ import { HttpError } from '../utils/http.js';
 
 const routes = [
   [/^\/meetings$/, { GET: meeting.list, POST: meeting.create }],
-  [/^\/meetings\/([^/]+)$/, { GET: meeting.get, PUT: meeting.update }]
+  [/^\/meetings\/([^/]+)$/, { GET: meeting.get, PUT: meeting.update, DELETE: meeting.remove }]
 ];
 
 // PRIMEIRO A GENTE ACHA O CAMINHO E DEPOIS OLHA O METODO
