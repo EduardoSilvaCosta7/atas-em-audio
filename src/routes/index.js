@@ -2,7 +2,8 @@ import * as meeting from '../controllers/meeting.js';
 import { HttpError } from '../utils/http.js';
 
 const routes = [
-  [/^\/meetings$/, { GET: meeting.list }]
+  [/^\/meetings$/, { GET: meeting.list }],
+  [/^\/meetings\/([^/]+)$/, { GET: meeting.get }]
 ];
 
 // PRIMEIRO A GENTE ACHA O CAMINHO E DEPOIS OLHA O METODO

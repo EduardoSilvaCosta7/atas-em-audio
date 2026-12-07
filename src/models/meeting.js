@@ -19,3 +19,8 @@ export async function list(ownerId) {
   const [rows] = await pool.execute(summary + filter + grouping + ' ORDER BY m.id', params);
   return rows;
 }
+
+export async function findById(id) {
+  const [rows] = await pool.execute(summary + ' WHERE m.id = ?' + grouping, [id]);
+  return rows[0];
+}
