@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 485" role="img" aria-labelledby="title">
+<title id="title">DER da Atas em Áudio</title>
+<rect width="960" height="485" fill="#f3f6fa"/>
+<g font-family="Arial" fill="#18283d">
+<text x="26" y="43" font-weight="bold" font-size="25">DER · meeting_audio</text>
+<g fill="none" stroke="#245d72" stroke-width="2"><path d="M286 144H350M610 144H673M158 219V280"/></g>
+<g font-size="13" font-weight="bold"><text x="294" y="135">1</text><text x="325" y="135">N</text><text x="618" y="135">1</text><text x="648" y="135">N</text><text x="168" y="233">1</text><text x="168" y="272">N</text></g>
+<rect x="26" y="80" width="260" height="139" rx="8" fill="white" stroke="#a3bdd0"/>
+<text x="38" y="104" font-size="18" font-weight="bold">users</text>
+<text x="38" y="126" font-size="13">PK · id · int unsigned</text>
+<text x="38" y="145" font-size="13">name · varchar(80)</text>
+<text x="38" y="164" font-size="13">UQ · email · varchar(254)</text>
+<text x="38" y="183" font-size="13">password_hash · varchar(60)</text>
+<rect x="350" y="80" width="260" height="139" rx="8" fill="white" stroke="#a3bdd0"/>
+<text x="362" y="104" font-size="18" font-weight="bold">meetings</text>
+<text x="362" y="126" font-size="13">PK · id · int unsigned</text>
+<text x="362" y="145" font-size="13">FK · owner_id · int unsigned</text>
+<text x="362" y="164" font-size="13">title · varchar(120)</text>
+<text x="362" y="183" font-size="13">description · varchar(500)</text>
+<text x="362" y="202" font-size="13">meeting_date · date</text>
+<rect x="673" y="80" width="260" height="139" rx="8" fill="white" stroke="#a3bdd0"/>
+<text x="685" y="104" font-size="18" font-weight="bold">recordings</text>
+<text x="685" y="126" font-size="13">PK · id · int unsigned</text>
+<text x="685" y="145" font-size="13">FK · meeting_id · int unsigned</text>
+<text x="685" y="164" font-size="13">file_name · varchar(120)</text>
+<text x="685" y="183" font-size="13">mime_type · varchar(32)</text>
+<text x="685" y="202" font-size="13">audio_data · longblob</text>
+<rect x="26" y="280" width="260" height="139" rx="8" fill="white" stroke="#a3bdd0"/>
+<text x="38" y="304" font-size="18" font-weight="bold">sessions</text>
+<text x="38" y="326" font-size="13">PK · id · int unsigned</text>
+<text x="38" y="345" font-size="13">FK · user_id · int unsigned</text>
+<text x="38" y="364" font-size="13">UQ · token_hash · char(64)</text>
+<text x="38" y="383" font-size="13">expires_at · datetime</text>
+<text x="26" y="455" font-size="13">UQ compostas: meetings (owner_id, title, meeting_date) · recordings (meeting_id, file_name)</text>
+</g></svg>

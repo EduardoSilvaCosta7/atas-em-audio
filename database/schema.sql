@@ -1,0 +1,38 @@
+CREATE DATABASE IF NOT EXISTS meeting_audio
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+USE meeting_audio;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(80) NOT NULL,
+  email VARCHAR(254) NOT NULL UNIQUE,
+  password_hash VARCHAR(60) NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS sessions (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  token_hash CHAR(64) NOT NULL UNIQUE,
+  expires_at DATETIME NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS meetings (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  owner_id INT UNSIGNED NOT NULL,
+  title VARCHAR(120) NOT NULL,
+  description VARCHAR(500) NOT NULL,
+  meeting_date DATE NOT NULL,
+  UNIQUE (owner_id, title, meeting_date),
+  FOREIGN KEY (owner_id) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS recordings (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  meeting_id INT UNSIGNED NOT NULL,
+  file_name VARCHAR(120) NOT NULL,
+  mime_type VARCHAR(32) NOT NULL,
+  audio_data LONGBLOB NOT NULL,
+  UNIQUE (meeting_id, file_name),
+  FOREIGN KEY (meeting_id) REFERENCES meetings(id)
+) ENGINE=InnoDB;
