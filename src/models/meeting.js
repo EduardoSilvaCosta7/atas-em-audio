@@ -32,3 +32,11 @@ export async function create(ownerId, data) {
   );
   return result.insertId;
 }
+
+export async function update(id, data) {
+  const [result] = await pool.execute(
+    'UPDATE meetings SET title = ?, description = ?, meeting_date = ? WHERE id = ?',
+    [data.title, data.description, data.meetingDate, id]
+  );
+  return result.affectedRows;
+}

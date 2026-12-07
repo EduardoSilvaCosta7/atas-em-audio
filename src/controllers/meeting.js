@@ -40,3 +40,10 @@ export async function create({ request, response }) {
   response.setHeader('Location', '/meetings/' + id);
   sendJson(response, 201, await getMeeting(id));
 }
+
+export async function update({ request, response, id }) {
+  const meetingId = readId(id);
+  const data = readMeeting(await readJson(request));
+  await meeting.update(meetingId, data);
+  sendJson(response, 200, await getMeeting(meetingId));
+}
