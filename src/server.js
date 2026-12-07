@@ -10,11 +10,18 @@ const server = http.createServer(async (request, response) => {
   try {
     await route(request, response);
   } catch (error) {
-    const inputError = error instanceof HttpError;
+    let failure = error;
+    if (error.code === 'ER_DUP_ENTRY') {
+      failure = new HttpError(409, 'Já existe um registro com esses dados');
+    }
+    if (error.errno === 1451 || error.errno === 1217) {
+      failure = new HttpError(409, 'Exclua as gravações da reunião primeiro');
+    }
+    const inputError = failure instanceof HttpError;
     if (!inputError) console.error('Erro na API:', error.code || error.name);
     if (!response.headersSent && !response.destroyed) {
-      sendJson(response, inputError ? error.status : 500, {
-        error: inputError ? error.message : 'Erro interno do servidor'
+      sendJson(response, inputError ? failure.status : 500, {
+        error: inputError ? failure.message : 'Erro interno do servidor'
       });
     }
   } finally {
