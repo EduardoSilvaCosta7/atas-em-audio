@@ -21,11 +21,11 @@ function readMeeting(body) {
   const title = readText(body.title, 'title', 120);
   const description = readText(body.description ?? '', 'description', 500, 0);
   const meetingDate = body.meetingDate;
+
   if (typeof meetingDate !== 'string' || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(meetingDate)) {
     throw new HttpError(400, 'meetingDate deve usar o formato YYYY-MM-DD');
   }
-
-  // Date pode aceitar datas que não existem, como 30 de fevereiro.
+  // 30 de fevereiro vira 2 de março no Date, então a data de volta fica diferente.
   const date = new Date(meetingDate + 'T00:00:00Z');
   if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== meetingDate) {
     throw new HttpError(400, 'meetingDate inválida');

@@ -9,6 +9,5 @@ export const pool = mysql.createPool({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
   dateStrings: true,
-  connectionLimit: 5,
-  connectTimeout: 5000
+  connectionLimit: 5
 });

@@ -6,7 +6,8 @@ import { HttpError, sendJson } from './http.js';
 const host = process.env.HOST || '127.0.0.1';
 const port = Number(process.env.PORT || 3000);
 
-function mapError(error) {
+// Transforma erros do MySQL em respostas HTTP.
+function toHttpError(error) {
   if (error instanceof HttpError) return error;
   if (error.code === 'ER_DUP_ENTRY') {
     return new HttpError(409, 'Já existe um registro com esses dados');
@@ -25,12 +26,11 @@ const server = http.createServer(async (request, response) => {
   try {
     await dispatch(request, response);
   } catch (error) {
-    const failure = mapError(error);
+    const httpError = toHttpError(error);
     if (!response.headersSent && !response.destroyed) {
-      sendJson(response, failure.status, { error: failure.message });
+      sendJson(response, httpError.status, { error: httpError.message });
     }
   } finally {
-    // Descarta o resto do corpo quando a requisição é recusada cedo.
     request.resume();
   }
 });

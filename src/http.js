@@ -6,15 +6,14 @@ export class HttpError extends Error {
 }
 
 export function sendJson(response, status, body) {
-  const json = JSON.stringify(body);
   response.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-store',
-    'Content-Length': Buffer.byteLength(json)
+    'Cache-Control': 'no-store'
   });
-  response.end(json);
+  response.end(JSON.stringify(body));
 }
 
+// Junta os pedaços do corpo e converte para objeto.
 export async function readJson(request, limit = 16 * 1024) {
   const type = request.headers['content-type']?.split(';')[0].trim().toLowerCase();
   if (type !== 'application/json') {
@@ -39,24 +38,27 @@ export async function readJson(request, limit = 16 * 1024) {
     throw new HttpError(400, 'JSON inválido');
   }
 
-  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+  if (body === null || typeof body !== 'object' || Array.isArray(body)) {
     throw new HttpError(400, 'Envie um objeto JSON');
   }
   return body;
 }
 
 export function readId(value) {
-  if (!/^[1-9]\d*$/.test(value) || Number(value) > 4294967295) {
+  if (typeof value !== 'number' && typeof value !== 'string') {
     throw new HttpError(400, 'ID inválido');
   }
-  return Number(value);
+  const id = Number(value);
+  if (!Number.isInteger(id) || id < 1 || id > 4294967295 || String(id) !== String(value)) {
+    throw new HttpError(400, 'ID inválido');
+  }
+  return id;
 }
 
 export function readText(value, field, max, min = 1) {
   if (typeof value !== 'string') {
     throw new HttpError(400, field + ' deve ser texto');
   }
-
   const text = value.trim();
   if (text.length < min || text.length > max) {
     throw new HttpError(400, field + ' tem tamanho inválido');

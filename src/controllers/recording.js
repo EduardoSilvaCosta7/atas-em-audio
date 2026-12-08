@@ -1,4 +1,3 @@
-import { atob } from 'node:buffer';
 import * as recording from '../models/recording.js';
 import * as meeting from '../models/meeting.js';
 import { readId, readText, HttpError, readJson, sendJson } from '../http.js';
@@ -24,6 +23,7 @@ async function getRecording(id) {
   return row;
 }
 
+// Só o dono da reunião pode mexer nas gravações dela.
 async function checkMeetingOwner(meetingId, userId) {
   const parentMeeting = await meeting.findById(meetingId);
   if (!parentMeeting) throw new HttpError(404, 'Reunião não encontrada');
@@ -32,9 +32,9 @@ async function checkMeetingOwner(meetingId, userId) {
 
 async function getOwnedRecording(request, response, id) {
   const { userId } = await requireSession(request, response);
-  const recordingRow = await getRecording(readId(id));
-  await checkMeetingOwner(recordingRow.meetingId, userId);
-  return recordingRow;
+  const row = await getRecording(readId(id));
+  await checkMeetingOwner(row.meetingId, userId);
+  return row;
 }
 
 export async function get({ response, id }) {
@@ -53,6 +53,7 @@ export async function download({ request, response, id }) {
   });
 }
 
+// Valida nome, tipo e Base64 e devolve o áudio como Buffer.
 function readRecording(body) {
   const fileName = readText(body.fileName, 'fileName', 120);
   const mimeType = body.mimeType;
@@ -60,18 +61,16 @@ function readRecording(body) {
   if (typeof extension !== 'string' || !fileName.toLowerCase().endsWith(extension)) {
     throw new HttpError(400, 'Envie um nome e tipo de arquivo WAV, MP3 ou OGG compatíveis');
   }
+
   const base64 = body.audioBase64;
-  if (typeof base64 !== 'string' || !base64) {
+  if (typeof base64 !== 'string' || base64 === '') {
     throw new HttpError(400, 'Informe o áudio em audioBase64');
   }
-
-  let audio;
-  try {
-    // latin1 mantém um byte por caractere devolvido por atob.
-    audio = Buffer.from(atob(base64), 'latin1');
-  } catch {
+  if (base64.length % 4 !== 0 || base64.trim() !== base64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) {
     throw new HttpError(400, 'Base64 inválido');
   }
+
+  const audio = Buffer.from(base64, 'base64');
   if (audio.length > maxAudioBytes) throw new HttpError(400, 'O áudio pode ter até 10 MiB');
   return { fileName, mimeType, audio };
 }

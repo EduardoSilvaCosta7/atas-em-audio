@@ -94,7 +94,7 @@ Envie WAV, MP3 ou OGG de até 10 MiB em Base64 puro. Para gerar o Base64 no Powe
 
 ## Limitações
 
-Os metadados das reuniões e gravações são públicos. O upload e o download usam Base64 em JSON, com o arquivo inteiro em memória. O limite é de 10 MiB para o arquivo e 14 MiB para o corpo JSON, que inclui o Base64 e os outros campos. A API confere se a extensão combina com o tipo informado. O formato real do áudio fica sem verificação.
+Os metadados das reuniões e gravações são públicos. O upload e o download usam Base64 em JSON, com o arquivo inteiro em memória. O limite é de 10 MiB para o áudio e 14 MiB para o corpo JSON. A API confere se a extensão combina com o tipo informado, mas não verifica o conteúdo real do áudio.
 
 ## Collection
 
